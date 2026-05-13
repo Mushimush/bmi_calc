@@ -16,10 +16,53 @@ class _BmiCalculatorState extends State<BmiCalculator> {
 
   String _bmiResult = '';
 
-  void _calculateBMI(){
-    
+  void _clearInput() {
+    _heightController.clear();
+    _weightController.clear();
+    setState(() {
+      _bmiResult = '';
+    });
   }
 
+  void _calculateBMI() {
+    if (_heightController.text.isEmpty || _weightController.text.isEmpty) {
+      const SnackBar snackBar = SnackBar(
+        content: Text("Please enter both height and weight"),
+        duration: Duration(seconds: 2),
+      );
+      // ScaffoldMessenger is what actually displays the SnackBar on screen.
+      // 'of(context)' finds the nearest Scaffold above this widget in the tree.
+      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+      // 'return' exits the function early — we don't want to calculate BMI
+      // when the inputs are empty.
+      return;
+    }
+
+    // Try to convert the text the user typed into a number (double = decimal number).
+    // 'double.tryParse' returns the number if it's valid, or 'null' if it can't parse it.
+    // The '?' after 'double' means the variable is allowed to be null.
+
+    final double? height = double.tryParse(_heightController.text);
+    final double? weight = double.tryParse(_weightController.text);
+
+    if (height != null && weight != null && height > 0 && weight > 0) {
+      // BMI formula: weight (kg) divided by height (in meters) squared.
+
+      final double bmi = weight / ((height / 100) * (height / 100));
+
+      // 'setState' tells Flutter "data changed, please rebuild the UI".
+      // Anything we change inside setState() will be reflected on screen.
+      setState(() {
+        // The '${...}' syntax is called "string interpolation" — it inserts a
+        // value directly into a string.
+        _bmiResult = 'Your BMI is ${bmi.toStringAsFixed(2)}';
+      });
+    } else {
+      setState(() {
+        _bmiResult = "Please enter valid height and weight";
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +94,16 @@ class _BmiCalculatorState extends State<BmiCalculator> {
               ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: _calculateBMI, child: Text('Calculate')),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(onPressed: _calculateBMI, child: Text('Calculate')),
+                SizedBox(width: 16),
+                OutlinedButton(onPressed: _clearInput, child: Text('Clear')),
+              ],
+            ),
             const SizedBox(height: 24),
-            Text(_bmiResult, style: const TextStyle(fontSize:20))
-         
+            Text(_bmiResult, style: const TextStyle(fontSize: 20)),
           ],
         ),
       ),
